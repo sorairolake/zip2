@@ -317,7 +317,9 @@ impl DateTime {
             if day > max_day {
                 return Err(DateTimeRangeError);
             }
-            let datepart = u16::from(day) | (u16::from(month) << 5) | ((year - 1980) << 9);
+            let datepart =
+                NonZero::new(u16::from(day) | (u16::from(month) << 5) | ((year - 1980) << 9))
+                    .ok_or(DateTimeRangeError);
             let timepart =
                 (u16::from(second) >> 1) | (u16::from(minute) << 5) | (u16::from(hour) << 11);
             Ok(DateTime { datepart, timepart })
@@ -329,7 +331,7 @@ impl DateTime {
     /// Indicates whether this date and time can be written to a zip archive.
     #[must_use]
     pub fn is_valid(&self) -> bool {
-        Self::try_from_msdos(self.datepart, self.timepart).is_ok()
+        Self::try_from_msdos(self.datepart(), self.timepart).is_ok()
     }
 
     /// Gets the time portion of this datetime in the msdos representation
@@ -341,13 +343,13 @@ impl DateTime {
     /// Gets the date portion of this datetime in the msdos representation
     #[must_use]
     pub const fn datepart(&self) -> u16 {
-        self.datepart
+        self.datepart.get()
     }
 
     /// Get the year. There is no epoch, i.e. 2018 will be returned as 2018.
     #[must_use]
     pub const fn year(&self) -> u16 {
-        (self.datepart >> 9) + 1980
+        (self.datepart() >> 9) + 1980
     }
 
     /// Get the month, where 1 = january and 12 = december
@@ -357,7 +359,7 @@ impl DateTime {
     /// When read from a zip file, this may not be a reasonable value
     #[must_use]
     pub const fn month(&self) -> u8 {
-        ((self.datepart & 0b0000_0001_1110_0000) >> 5) as u8
+        ((self.datepart() & 0b0000_0001_1110_0000) >> 5) as u8
     }
 
     /// Get the day
@@ -367,7 +369,7 @@ impl DateTime {
     /// When read from a zip file, this may not be a reasonable value
     #[must_use]
     pub const fn day(&self) -> u8 {
-        (self.datepart & 0b0000_0000_0001_1111) as u8
+        (self.datepart() & 0b0000_0000_0001_1111) as u8
     }
 
     /// Get the hour
