@@ -319,7 +319,7 @@ impl DateTime {
             }
             let datepart =
                 NonZero::new(u16::from(day) | (u16::from(month) << 5) | ((year - 1980) << 9))
-                    .ok_or(DateTimeRangeError)?;
+                    .unwrap();
             let timepart =
                 (u16::from(second) >> 1) | (u16::from(minute) << 5) | (u16::from(hour) << 11);
             Ok(DateTime { datepart, timepart })
