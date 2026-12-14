@@ -625,9 +625,9 @@ mod tests {
         use super::DateTime;
         use time::PrimitiveDateTime;
 
-        // 1980-00-00 00:00:00
+        // 1980-00-01 00:00:00
         assert!(
-            PrimitiveDateTime::try_from(unsafe { DateTime::from_msdos_unchecked(0x0000, 0x0000) })
+            PrimitiveDateTime::try_from(unsafe { DateTime::from_msdos_unchecked(0x0001, 0x0000) })
                 .is_err()
         );
 
@@ -702,10 +702,10 @@ mod tests {
 
                     use crate::DateTime;
 
-                    // 1980-00-00 00:00:00
+                    // 1980-00-01 00:00:00
                     assert!(
                         civil::DateTime::try_from(unsafe {
-                            DateTime::from_msdos_unchecked(0x0000, 0x0000)
+                            DateTime::from_msdos_unchecked(0x0001, 0x0000)
                         })
                         .is_err()
                     );
@@ -758,10 +758,10 @@ mod tests {
         assert_eq!(dt.minute(), 63);
         assert_eq!(dt.second(), 62);
 
-        let dt = unsafe { DateTime::from_msdos_unchecked(0x0000, 0x0000) };
+        let dt = unsafe { DateTime::from_msdos_unchecked(0x0001, 0x0000) };
         assert_eq!(dt.year(), 1980);
         assert_eq!(dt.month(), 0);
-        assert_eq!(dt.day(), 0);
+        assert_eq!(dt.day(), 1);
         assert_eq!(dt.hour(), 0);
         assert_eq!(dt.minute(), 0);
         assert_eq!(dt.second(), 0);
