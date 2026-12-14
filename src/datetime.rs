@@ -2,6 +2,7 @@
 
 use crate::result::DateTimeRangeError;
 use core::fmt;
+use core::num::NonZero;
 
 /// Representation of a moment in time.
 ///
@@ -22,7 +23,7 @@ use core::fmt;
 /// for details.
 #[derive(Clone, Copy, Eq, Hash, Ord, PartialEq, PartialOrd)]
 pub struct DateTime {
-    datepart: u16,
+    datepart: NonZero<u16>,
     timepart: u16,
 }
 
@@ -53,7 +54,7 @@ impl arbitrary::Arbitrary<'_> for DateTime {
         let year: u16 = u.int_in_range(1980..=2107)?;
         let month: u16 = u.int_in_range(1..=12)?;
         let day: u16 = u.int_in_range(1..=31)?;
-        let datepart = day | (month << 5) | ((year - 1980) << 9);
+        let datepart = NonZero::new(day | (month << 5) | ((year - 1980) << 9)).unwrap();
         let hour: u16 = u.int_in_range(0..=23)?;
         let minute: u16 = u.int_in_range(0..=59)?;
         let second: u16 = u.int_in_range(0..=MAX_DOS_SECONDS)?;
@@ -191,7 +192,7 @@ impl fmt::Display for DateTime {
 impl DateTime {
     /// Constructs a default datetime of 1980-01-01 00:00:00.
     pub const DEFAULT: Self = DateTime {
-        datepart: 0b0000_0000_0010_0001,
+        datepart: NonZero::new(0b0000_0000_0010_0001).unwrap(),
         timepart: 0,
     };
 
@@ -252,6 +253,8 @@ impl DateTime {
     /// The caller must ensure the date and time are valid.
     #[must_use]
     pub const unsafe fn from_msdos_unchecked(datepart: u16, timepart: u16) -> DateTime {
+        // SAFETY: this is guaranteed to be safe by the caller.
+        let datepart = unsafe { NonZero::new_unchecked(datepart) };
         DateTime { datepart, timepart }
     }
 
