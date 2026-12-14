@@ -54,7 +54,8 @@ impl arbitrary::Arbitrary<'_> for DateTime {
         let year: u16 = u.int_in_range(1980..=2107)?;
         let month: u16 = u.int_in_range(1..=12)?;
         let day: u16 = u.int_in_range(1..=31)?;
-        let datepart = NonZero::new(day | (month << 5) | ((year - 1980) << 9)).unwrap();
+        // SAFETY: `datepart` never becomes zero.
+        let datepart = unsafe { NonZero::new_unchecked(day | (month << 5) | ((year - 1980) << 9)) };
         let hour: u16 = u.int_in_range(0..=23)?;
         let minute: u16 = u.int_in_range(0..=59)?;
         let second: u16 = u.int_in_range(0..=MAX_DOS_SECONDS)?;
@@ -317,9 +318,12 @@ impl DateTime {
             if day > max_day {
                 return Err(DateTimeRangeError);
             }
-            let datepart =
-                NonZero::new(u16::from(day) | (u16::from(month) << 5) | ((year - 1980) << 9))
-                    .unwrap();
+            // SAFETY: checked to be valid as DOS/ZIP timestamp.
+            let datepart = unsafe {
+                NonZero::new_unchecked(
+                    u16::from(day) | (u16::from(month) << 5) | ((year - 1980) << 9),
+                )
+            };
             let timepart =
                 (u16::from(second) >> 1) | (u16::from(minute) << 5) | (u16::from(hour) << 11);
             Ok(DateTime { datepart, timepart })
