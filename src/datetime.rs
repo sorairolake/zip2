@@ -252,6 +252,9 @@ impl DateTime {
 
     /// Converts an msdos (u16, u16) pair to a `DateTime` object
     ///
+    /// Use [`DateTime::try_from_msdos`] and [`Result::is_ok`] to verify that
+    /// the constructed `DateTime` is valid:
+    ///
     /// ```
     /// use zip::DateTime;
     ///
