@@ -335,6 +335,9 @@ impl DateTime {
     }
 
     /// Indicates whether this date and time can be written to a zip archive.
+    #[deprecated(
+        note = "use `DateTime::try_from_msdos(dt.datepart(), dt.timepart()).is_ok()` instead"
+    )]
     #[must_use]
     pub fn is_valid(&self) -> bool {
         Self::try_from_msdos(self.datepart(), self.timepart).is_ok()
