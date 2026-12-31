@@ -252,6 +252,13 @@ impl DateTime {
 
     /// Converts an msdos (u16, u16) pair to a `DateTime` object
     ///
+    /// ```
+    /// use zip::DateTime;
+    ///
+    /// let dt = unsafe { DateTime::from_msdos_unchecked(0x4D71, 0x54CF) };
+    /// assert!(DateTime::try_from_msdos(dt.datepart(), dt.timepart()).is_ok());
+    /// ```
+    ///
     /// # Safety
     /// The caller must ensure the date and time are valid.
     #[must_use]
